@@ -24,6 +24,9 @@ Compatibility:
 - If a printer does not have the glyphs that you are trying to use, then this method will not work.
 - If there is not a 1-1 relationship between characters and glyphs in your script, then this method will not produce usable output. This includes scripts which require the use of presentation forms, composing characters or bi-directional text (eg. Thai, Khmer, Indian scripts, Arabic).
 
+Example uses
+- [#848](https://github.com/mike42/escpos-php/issues/848) - Hebrew
+
 ## Via custom fonts
 
 Example:
