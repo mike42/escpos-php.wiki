@@ -56,6 +56,13 @@ Compatibility:
 
 - TBD
 
+Example uses:
+
+- [#780](https://github.com/mike42/escpos-php/issues/780) - Armenian
+- [#478](https://github.com/mike42/escpos-php/issues/478) - Japanese
+- [#490](https://github.com/mike42/escpos-php/issues/490) - Chinese
+- [#814](https://github.com/mike42/escpos-php/issues/490) - Latin script
+
 ## Via external tools
 
 Example:
