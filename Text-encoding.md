@@ -7,7 +7,20 @@ This method is used by default.
 Example:
 
 ```php
-// TODO example here.
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use Mike42\Escpos\PrintConnectors\FilePrintConnector;
+use Mike42\Escpos\CapabilityProfile;
+use Mike42\Escpos\Printer;
+
+$profile = CapabilityProfile::load("default");
+$connector = new FilePrintConnector("php://stdout");
+
+$printer = new Printer($connector, $profile);
+$printer -> text("Pchnąć w tę łódź jeża lub ośm skrzyń fig.\n");
+$printer -> cut();
+$printer -> close();
 ```
 
 How it works:
