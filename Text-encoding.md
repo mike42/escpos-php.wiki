@@ -221,7 +221,22 @@ Example uses:
 Example:
 
 ```php
-// TODO example here.
+<?php
+require __DIR__ . '/vendor/autoload.php';
+use Mike42\Escpos\CapabilityProfile;
+use Mike42\Escpos\Printer;
+use Mike42\Escpos\PrintConnectors\FilePrintConnector;
+use Mike42\Escpos\PrintBuffers\ImagePrintBuffer;
+
+
+$profile = CapabilityProfile::load("default");
+$buffer = new ImagePrintBuffer();
+$connector = new FilePrintConnector("php://stdout");
+$printer = new Printer($connector, $profile);
+$printer -> setPrintBuffer($buffer);
+$printer -> text("Glāžšķūņa rūķīši dzērumā čiepj Baha koncertflīģeļu vākus\n");
+$printer -> cut();
+$printer -> close();
 ```
 
 How it works:
@@ -231,3 +246,7 @@ How it works:
 Compatibility:
 
 - TBD
+
+Example uses:
+
+- [#29](https://github.com/mike42/escpos-php/issues/29) - Latvian
