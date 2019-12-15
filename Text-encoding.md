@@ -1,9 +1,9 @@
 Although computers understand Unicode, receipt printers do not. This page documents the features which are available in `escpos-php` to print non-ASCII characters.
 
 - [ESC/POS native](#escpos-native)
-- UnifontPrintBuffer
-- External tools
-- ImagePrintBuffer
+- [UnifontPrintBuffer](#unifontprintbuffer)
+- [via External tools](#via-external-tools)
+- [ImagePrintBuffer](#imageprintbuffer)
 
 If you are writing a simple alphabetic script on a capable printer, then you just need to tell `escpos-php` which model of printer you have, and it will take care of the rest.
 
@@ -216,7 +216,7 @@ Example uses:
 - [#790](https://github.com/mike42/escpos-php/issues/790) - Sinhalese
 - [#731](https://github.com/mike42/escpos-php/issues/731) - Bangla
 
-## Via ImagePrintBuffer
+## ImagePrintBuffer
 
 Example:
 
