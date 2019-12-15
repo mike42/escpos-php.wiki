@@ -42,19 +42,43 @@ Example uses
 
 ## Via custom fonts
 
+This is an experimental feature which uses GNU Unifont to print, instead of the fonts that ship with the printer. This method is specific to Unifont, and does not currently allow you to utilize arbitrary fonts.
+
+You can download unifont [here](https://savannah.gnu.org/projects/unifont). You need to locate `unifont-12.1.03.tar.gz`, and extract `font/precompiled/unifont-12.1.03.hex`.
+
 Example:
 
 ```php
-// TODO example here.
+<?php
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use Mike42\Escpos\PrintConnectors\FilePrintConnector;
+use Mike42\Escpos\Printer;
+use Mike42\Escpos\Experimental\Unifont\UnifontPrintBuffer;
+
+$connector = new FilePrintConnector("/dev/usb/lp0");
+$printer = new Printer($connector);
+
+// Use Unifont to render text
+$unifontBuffer = new UnifontPrintBuffer("/usr/share/unifont/unifont.hex");
+$printer -> setPrintBuffer($unifontBuffer);
+
+// Most simple example
+$printer->text("Hello World\n");
+$printer->cut();
+$printer->close();
 ```
 
 How it works:
 
-- TBD
+- GNU Unifont is an 8x16 bitmap font with a large collection of glyphs. We switch the printer to use a "user-defined" code page, then switch the printer to use "Font B", which is 9x17 on many common printers. Glyphs are then cycled through the user-defined font as required. The method is described in [this blog post](https://mike42.me/blog/2018-03-using-custom-fonts-to-add-new-glyphs-to-an-epson-printer).
 
 Compatibility:
 
-- TBD
+- The printer must support custom fonts, and must have a "Font B" that is close to 8x16 resolution. Glyphs will appear cut off or excessively spaced on other printers.
+- Glyphs are printed based only on their code point, which makes this method unsuitable for more complex scripts. The implementation of combining marks is being tracked at issue [#815](https://github.com/mike42/escpos-php/issues/815).
+- The size, style and spacing of the font is not typical of receipt printer fonts. A derived font [called Thermal Sans Mono](https://github.com/mike42/thermal-sans-mono) is being developed to overcome this.
 
 Example uses:
 
