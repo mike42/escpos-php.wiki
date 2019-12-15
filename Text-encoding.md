@@ -1,7 +1,7 @@
 Although computers understand Unicode, receipt printers do not. This page documents the features which are available in `escpos-php` to print non-ASCII characters.
 
 - ESC/POS native
-- Custom fonts
+- UnifontPrintBuffer
 - External tools
 - ImagePrintBuffer
 
