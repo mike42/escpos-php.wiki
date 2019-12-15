@@ -1,4 +1,13 @@
- 
+Although computers understand Unicode, receipt printers do not. This page documents the features which are available in `escpos-php` to print non-ASCII characters.
+
+- ESC/POS native
+- Custom fonts
+- External tools
+- ImagePrintBuffer
+
+If you are writing a simple alphabetic script on a capable printer, then you just need to tell `escpos-php` which model of printer you have, and it will take care of the rest.
+
+For more complex scripts or where the printer's ESC/POS support is limited, you may need to use a work-around to get usable output.
 
 ## ESC/POS native
 
@@ -40,9 +49,9 @@ Compatibility:
 Example uses
 - [#848](https://github.com/mike42/escpos-php/issues/848) - Hebrew
 
-## Via custom fonts
+## UnifontPrintBuffer
 
-This is an experimental feature which uses GNU Unifont to print, instead of the fonts that ship with the printer. This method is specific to Unifont, and does not currently allow you to utilize arbitrary fonts.
+This is an experimental feature which utilities GNU Unifont instead of the fonts that are built into the printer. This implementation is specific to Unifont, and does not currently allow you to utilize arbitrary bitmap fonts.
 
 You can download unifont [here](https://savannah.gnu.org/projects/unifont). You need to locate `unifont-12.1.03.tar.gz`, and extract `font/precompiled/unifont-12.1.03.hex`.
 
@@ -89,19 +98,123 @@ Example uses:
 
 ## Via external tools
 
-Example:
+This library can print images, and you can render arbitrary text to an image with the help of other tools. This is often the best way to render more complex scripts.
 
-```php
-// TODO example here.
+This example uses [wkhtmltoimage](https://wkhtmltopdf.org/) and [Noto Sans Sinhala](https://www.google.com/get/noto/) font to render Sinhalese text to an image, to eventually print with escpos-php. This tool allows the use of arbitrary fonts, and has good support for contextual forms, text direction, and combining characters.
+
+It starts with a "Hello World" HTML file which references the font at the correct size:
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>title</title>
+
+    <style>
+      @font-face {
+        font-family: 'Noto Sans Sinhala Bold';
+        font-style: normal;
+        font-weight: 700;
+        src: url('fonts/NotoSansSinhala-Bold.ttf') format('truetype');
+      }
+      body {
+        font-size: 24px;
+        font-weight: 700;
+        font-family: 'Noto Sans Sinhala Bold'
+      }
+    </style>
+  </head>
+  <body>හෙලෝ වර්ල්ඩ්</body>
+</html>
 ```
 
-How it works:
+This displays in the browser like this:
 
-- TBD
+![image](https://user-images.githubusercontent.com/2080552/65423525-95959600-de4c-11e9-88b8-73e8b76278bc.png)
 
-Compatibility:
+It can be rendered to a small image on the command-line -- note that the width of 576 pixels is calculated from the printer specifications.
 
-- TBD
+```bash
+wkhtmltoimage --width 576 test.html test.pbm
+```
+
+The output image is pure black & white. The PBM format is used because it's very close to the format that is eventually used to print:
+
+![test](https://user-images.githubusercontent.com/2080552/65424070-f40f4400-de4d-11e9-8d4e-1b0a8ac46c5b.png)
+
+And our library here can print images just fine:
+
+```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+use Mike42\Escpos\EscposImage;
+use Mike42\Escpos\PrintConnectors\FilePrintConnector;
+
+use Mike42\Escpos\Printer;
+
+$connector = new FilePrintConnector("/dev/usb/lp0");
+$printer = new Printer($connector);
+$img = EscposImage::load("test.pbm");
+$printer -> bitImage($img);
+$printer -> cut();
+$printer -> close();
+```
+
+Which creates a receipt like this:
+
+![2019-09-example](https://user-images.githubusercontent.com/2080552/65423702-15236500-de4d-11e9-925f-de3e1065bbc8.jpg)
+
+No formatting can be applied to this text from `escpos-php`, but the good thing is that this can be easily extended to formatting more complex things-
+
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>title</title>
+
+    <style>
+      @font-face {
+        font-family: 'Noto Sans Sinhala Bold';
+        font-style: normal;
+        font-weight: 700;
+        src: url('fonts/NotoSansSinhala-Bold.ttf') format('truetype');
+      }
+      body {
+        font-size: 24px;
+        font-weight: 700;
+        font-family: 'Noto Sans Sinhala Bold'
+      }
+    </style>
+  </head>
+  <body>
+    <table style="width: 100%">
+      <tr>
+        <td>හෙලෝ</td>
+        <td style="float: right">20.00</td>
+      </tr>
+      <tr>
+        <td>වර්ල්ඩ්</td>
+        <td style="float: right">30.00</td>
+      </tr>
+    </table>
+  </body>
+</html>
+```
+
+![test2](https://user-images.githubusercontent.com/2080552/65424126-1903b700-de4e-11e9-835c-d3b2f741f550.png)
+
+Compatibility and tips:
+
+- This method is suitable only for higher-density printers, such an Epson TM-series thermal printer.
+- This is much slower than sending text to the printer directly, and the text will have artifacts from being converted to black & white.
+- To avoid falling back on system fonts, you can place the font on disk and load it with a relative path.
+
+Example uses:
+
+- [#790](https://github.com/mike42/escpos-php/issues/790) - Sinhalese
+- [#731](https://github.com/mike42/escpos-php/issues/731) - Bangla
 
 ## Via ImagePrintBuffer
 
